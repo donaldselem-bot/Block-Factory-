@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mihambo Block Factory</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #111; }
+    header { background: #1f3864; color: #fff; padding: 14px 16px; font-weight: bold; }
+    nav { display: flex; overflow-x: auto; background: #2f5597; }
+    nav button { flex: 1 0 auto; border: 0; background: transparent; color: #fff; padding: 12px 10px; font-size: 13px; cursor: pointer; }
+    nav button.active { background: #162849; font-weight: bold; border-bottom: 3px solid #9be7a5; }
+    main { padding: 14px; max-width: 980px; margin: auto; }
+    section { display: none; }
+    section.active { display: block; }
+    .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .kpi { background: #eef3fb; padding: 10px; border-radius: 6px; }
+    .kpi.profit { background: #e2efda; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    input, select, button.action { padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button.action { background: #1f3864; color: #fff; border: 0; cursor: pointer; font-weight: bold; }
+    button.warn { background: #991b1b; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: left; }
+    th { background: #f1f5f9; }
+    .wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>MIHAMBO BLOCK FACTORY</header>
+  <nav id="tabs">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="materials">Materials</button>
+    <button data-tab="production">Production</button>
+    <button data-tab="sales">Sales</button>
+    <button data-tab="expences">Expences</button>
+    <button data-tab="payroll">Payroll</button>
+  </nav>
+  <main>
+    <section id="dashboard" class="active">
+      <div class="card">
+        <label><strong>Tarehe ya Ripoti:</strong> <input type="date" id="dashDate" value="2026-12-20" /></label>
+        <button class="action" onclick="exportCSV()">Export CSV</button>
+        <button class="action warn" onclick="clearAll()">Futa Data Zote</button>
+      </div>
+      <div class="grid" id="kpis"></div>
+      <div class="card"><h3>IN STOCK (Good Blocks & Materials)</h3><div id="stockList"></div></div>
+    </section>
+
+    <section id="materials">
+      <div class="card">
+        <h3>Ongeza Material</h3>
+        <div class="row">
+          <input type="date" id="mDate" value="2026-12-20" />
+          <input id="mName" placeholder="Material (Sand, Cement, Water)" />
+          <input id="mUnit" placeholder="Unit (m3, bgs)" />
+          <input type="number" step="any" id="mPur" placeholder="Purchased Qty" value="0" />
+          <input type="number" step="any" id="mUsed" placeholder="Used Qty" value="0" />
+          <input type="number" step="any" id="mCost" placeholder="Unit Cost (TZS)" value="0" />
+          <button class="action" onclick="addMaterial()">Hifadhi</button>
+        </div>
+      </div>
+      <div class="card wrap"><table id="mTable"></table></div>
+    </section>
+
+    <section id="production">
+      <div class="card">
+        <h3>Ongeza Production</h3>
+        <div class="row">
+          <input type="date" id="pDate" value="2026-12-20" />
+          <input id="pBatch" placeholder="Batch No." value="" />
+          <input id="pType" placeholder="Block Type (5-Inch / 6-Inch)" />
+          <input type="number" step="any" id="pQty" placeholder="Quantity Produced" value="0" />
+          <input type="number" step="any" id="pDmg" placeholder="Damaged Qty" value="0" />
+          <button class="action" onclick="addProduction()">Hifadhi</button>
+        </div>
+      </div>
+      <div class="card wrap"><table id="pTable"></table></div>
+    </section>
+
+    <section id="sales">
+      <div class="card">
+        <h3>Ongeza Sales</h3>
+        <div class="row">
+          <input type="date" id="sDate" value="2026-12-20" />
+          <input id="sInv" placeholder="Invoice No." value="" />
+          <input id="sCust" placeholder="Customer" />
+          <input id="sType" placeholder="Block Type (5-Inch / 6-Inch)" />
+          <input type="number" step="any" id="sQty" placeholder="Quantity Sold" value="0" />
+          <input type="number" step="any" id="sPrice" placeholder="Unit Price" value="0" />
+          <input type="number" step="any" id="sDisc" placeholder="Discount" value="0" />
+          <select id="sPay"><option>Cash</option><option>Bank</option><option>Mobile</option></select>
+          <button class="action" onclick="addSales()">Hifadhi</button>
+        </div>
+      </div>
+      <div class="card wrap"><table id="sTable"></table></div>
+    </section>
+
+    <section id="expences">
+      <div class="card">
+        <h3>Ongeza Expence</h3>
+        <div class="row">
+          <input type="date" id="eDate" value="2026-12-20" />
+          <input id="eVou" placeholder="Voucher No." value="" />
+          <input id="eCat" placeholder="Category (Labour, food)" />
+          <input id="eDesc" placeholder="Description" />
+          <input id="eUnit" placeholder="Unit" value="" />
+          <input type="number" step="any" id="eQty" placeholder="Qty" value="0" />
+          <input type="number" step="any" id="ePrice" placeholder="Unit Price" value="0" />
+          <select id="ePay"><option>Cash</option><option>Bank</option><option>Mobile</option></select>
+          <button class="action" onclick="addExpense()">Hifadhi</button>
+        </div>
+      </div>
+      <div class="card wrap"><table id="eTable"></table></div>
+    </section>
+
+    <section id="payroll">
+      <div class="card">
+        <h3>Ongeza Payroll</h3>
+        <div class="row">
+          <input type="date" id="payDate" value="2026-12-20" />
+          <input id="payItem" placeholder="Item" />
+          <input id="payDesc" placeholder="Work Description" />
+          <input id="payUnit" placeholder="Units" value="" />
+          <input type="number" step="any" id="payQty" placeholder="Qty" value="0" />
+          <input type="number" step="any" id="payRate" placeholder="Rate (TZS)" value="0" />
+          <button class="action" onclick="addPayroll()">Hifadhi</button>
+        </div>
+      </div>
+      <div class="card wrap"><table id="payTable"></table></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "mihambo_excel_empty_v1";
+    const emptyDb = () => ({ materials: [], expences: [], production: [], sales: [], payroll: [] });
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || emptyDb();
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); render(); };
+    const clearAll = () => { db = emptyDb(); save(); };
+    const fmt = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    const norm = s => String(s || "").trim().toLowerCase();
+
+    document.querySelectorAll("#tabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#tabs button, section").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+    document.getElementById("dashDate").onchange = render;
+
+    function matClosing(name) {
+      const rows = db.materials.filter(r => norm(r.name) === norm(name));
+      if (!rows.length) return 0;
+      const last = rows[rows.length - 1];
+      return (Number(last.opening) + Number(last.purchased)) - Number(last.used);
+    }
+
+    function addMaterial() {
+      const name = mName.value.trim();
+      if (!name) return;
+      db.materials.push({
+        date: mDate.value, name, unit: mUnit.value.trim() || "unit",
+        opening: matClosing(name), purchased: +mPur.value || 0,
+        used: +mUsed.value || 0, cost: +mCost.value || 0
+      });
+      save();
+    }
+    function addProduction() {
+      const type = pType.value.trim();
+      if (!type) return;
+      const prev = db.production.filter(r => norm(r.type) === norm(type));
+      const opening = prev.length ? prev[prev.length - 1].opening + (prev[prev.length - 1].qty - prev[prev.length - 1].dmg) : 0;
+      db.production.push({ date: pDate.value, batch: pBatch.value.trim(), type, opening, qty: +pQty.value || 0, dmg: +pDmg.value || 0 });
+      save();
+    }
+    function addSales() {
+      db.sales.push({
+        date: sDate.value, inv: sInv.value.trim(), cust: sCust.value.trim(),
+        type: sType.value.trim(), qty: +sQty.value || 0, price: +sPrice.value || 0,
+        disc: +sDisc.value || 0, pay: sPay.value
+      });
+      save();
+    }
+    function addExpense() {
+      db.expences.push({
+        date: eDate.value, vou: eVou.value.trim(), cat: eCat.value.trim(),
+        desc: eDesc.value.trim(), unit: eUnit.value.trim(), qty: +eQty.value || 0,
+        price: +ePrice.value || 0, pay: ePay.value
+      });
+      save();
+    }
+    function addPayroll() {
+      db.payroll.push({
+        date: payDate.value, item: payItem.value.trim(), desc: payDesc.value.trim(),
+        unit: payUnit.value.trim(), qty: +payQty.value || 0, rate: +payRate.value || 0
+      });
+      save();
+    }
+
+    function render() {
+      const d = document.getElementById("dashDate").value;
+      const matCost = r => (r.opening + r.purchased) * r.cost;
+      const saleNet = r => Math.max(0, r.qty * r.price - r.disc);
+      const expTot = r => r.qty * r.price;
+      const payTot = r => r.qty * r.rate;
+
+      const mDay = db.materials.filter(r => r.date === d).reduce((s, r) => s + matCost(r), 0);
+      const eDay = db.expences.filter(r => r.date === d).reduce((s, r) => s + expTot(r), 0);
+      const pDay = db.payroll.filter(r => r.date === d).reduce((s, r) => s + payTot(r), 0);
+      const sDay = db.sales.filter(r => r.date === d).reduce((s, r) => s + saleNet(r), 0);
+      const netDay = sDay - pDay - eDay - mDay;
+
+      const mAll = db.materials.reduce((s, r) => s + matCost(r), 0);
+      const eAll = db.expences.reduce((s, r) => s + expTot(r), 0);
+      const pAll = db.payroll.reduce((s, r) => s + payTot(r), 0);
+      const sAll = db.sales.reduce((s, r) => s + saleNet(r), 0);
+      const netAll = sAll - pAll - eAll - mAll;
+
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div>Materials (${d})</div><strong>${fmt(mDay)}</strong><br><small>Zote: ${fmt(mAll)}</small></div>
+        <div class="kpi"><div>Expences (${d})</div><strong>${fmt(eDay)}</strong><br><small>Zote: ${fmt(eAll)}</small></div>
+        <div class="kpi"><div>Payroll (${d})</div><strong>${fmt(pDay)}</strong><br><small>Zote: ${fmt(pAll)}</small></div>
+        <div class="kpi"><div>Sales (${d})</div><strong>${fmt(sDay)}</strong><br><small>Zote: ${fmt(sAll)}</small></div>
+        <div class="kpi profit"><div>Net Profit (${d})</div><strong>${fmt(netDay)}</strong><br><small>Zote: ${fmt(netAll)}</small></div>
+      `;
+
+      const blockStock = t => {
+        const good = db.production.filter(r => norm(r.type) === norm(t)).reduce((s, r) => s + (r.qty - r.dmg), 0);
+        const sold = db.sales.filter(r => norm(r.type) === norm(t)).reduce((s, r) => s + r.qty, 0);
+        return good - sold;
+      };
+      const matNames = [...new Set(db.materials.map(r => r.name))];
+      document.getElementById("stockList").innerHTML =
+        `<strong>Good Blocks:</strong> 5-Inch: <b>${fmt(blockStock("5-Inch"))}</b> | 6-Inch: <b>${fmt(blockStock("6-Inch"))}</b>` +
+        `<br><strong>Materials:</strong> ` + (matNames.length ? matNames.map(n => `${n}: <b>${fmt(matClosing(n))}</b>`).join(" | ") : "Hakuna");
+
+      mTable.innerHTML = "<tr><th>Date</th><th>Material</th><th>Open</th><th>Purch</th><th>Total</th><th>Used</th><th>Close</th><th>Cost</th></tr>" +
+        db.materials.map(r => {
+          const tot = r.opening + r.purchased;
+          return `<tr><td>${r.date}</td><td>${r.name}</td><td>${fmt(r.opening)}</td><td>${fmt(r.purchased)}</td><td>${fmt(tot)}</td><td>${fmt(r.used)}</td><td>${fmt(tot - r.used)}</td><td>${fmt(tot * r.cost)}</td></tr>`;
+        }).join("");
+      pTable.innerHTML = "<tr><th>Date</th><th>Batch</th><th>Type</th><th>Open</th><th>Prod</th><th>Dmg</th><th>Good</th><th>Stock</th></tr>" +
+        db.production.map(r => {
+          const good = r.qty - r.dmg;
+          return `<tr><td>${r.date}</td><td>${r.batch}</td><td>${r.type}</td><td>${fmt(r.opening)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.dmg)}</td><td>${fmt(good)}</td><td>${fmt(r.opening + good)}</td></tr>`;
+        }).join("");
+      sTable.innerHTML = "<tr><th>Date</th><th>Inv</th><th>Customer</th><th>Type</th><th>Sold</th><th>Price</th><th>Net</th><th>Pay</th></tr>" +
+        db.sales.map(r => `<tr><td>${r.date}</td><td>${r.inv}</td><td>${r.cust}</td><td>${r.type}</td><td>${fmt(r.qty)}</td><td>${fmt(r.price)}</td><td>${fmt(saleNet(r))}</td><td>${r.pay}</td></tr>`).join("");
+      eTable.innerHTML = "<tr><th>Date</th><th>Voucher</th><th>Category</th><th>Qty</th><th>Price</th><th>Total</th><th>Pay</th></tr>" +
+        db.expences.map(r => `<tr><td>${r.date}</td><td>${r.vou}</td><td>${r.cat}</td><td>${fmt(r.qty)}</td><td>${fmt(r.price)}</td><td>${fmt(expTot(r))}</td><td>${r.pay}</td></tr>`).join("");
+      payTable.innerHTML = "<tr><th>Date</th><th>Item</th><th>Desc</th><th>Qty</th><th>Rate</th><th>Total</th></tr>" +
+        db.payroll.map(r => `<tr><td>${r.date}</td><td>${r.item}</td><td>${r.desc}</td><td>${fmt(r.qty)}</td><td>${fmt(r.rate)}</td><td>${fmt(payTot(r))}</td></tr>`).join("");
+    }
+
+    function exportCSV() {
+      const lines = ["Sheet,Date,RefOrName,Amount"];
+      db.materials.forEach(r => lines.push(`Materials,${r.date},${r.name},${(r.opening + r.purchased) * r.cost}`));
+      db.production.forEach(r => lines.push(`Production,${r.date},${r.batch}-${r.type},${r.qty - r.dmg}`));
+      db.sales.forEach(r => lines.push(`Sales,${r.date},${r.inv}-${r.cust},${Math.max(0, r.qty * r.price - r.disc)}`));
+      db.expences.forEach(r => lines.push(`Expences,${r.date},${r.vou}-${r.cat},${r.qty * r.price}`));
+      db.payroll.forEach(r => lines.push(`Payroll,${r.date},${r.item},${r.qty * r.rate}`));
+      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mihambo_backup.csv";
+      a.click();
+    }
+    render();
+  </script>
+</body>
+</html>
